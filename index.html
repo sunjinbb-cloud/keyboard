@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 어린이 키보드 학교</title>
+    <!-- Tailwind CSS (디자인 프레임워크) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts 및 Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Fredoka+One&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+        .title-font {
+            font-family: 'Fredoka One', 'Nanum Gothic', sans-serif;
+        }
+        
+        /* 키보드 테마 스타일 */
+        /* 1. 클래식 그레이 (Classic Gray) */
+        .theme-classic {
+            --kb-bg: #e2e8f0;
+            --key-bg: #ffffff;
+            --key-text: #1e293b;
+            --key-shadow: #cbd5e1;
+            --key-active-bg: #3b82f6;
+            --key-active-text: #ffffff;
+            --body-bg: #f8fafc;
+        }
+        /* 2. 스윗 파스텔 (Sweet Pastel) */
+        .theme-pastel {
+            --kb-bg: #fbcfe8;
+            --key-bg: #fff1f2;
+            --key-text: #be185d;
+            --key-shadow: #fda4af;
+            --key-active-bg: #f472b6;
+            --key-active-text: #ffffff;
+            --body-bg: #fdf2f8;
+        }
+        /* 3. 사이버 네온 (Cyber Neon) */
+        .theme-neon {
+            --kb-bg: #0f172a;
+            --key-bg: #1e293b;
+            --key-text: #38bdf8;
+            --key-shadow: #0369a1;
+            --key-active-bg: #f43f5e;
+            --key-active-text: #ffffff;
+            --body-bg: #090d16;
+        }
+        /* 4. 에코 포레스트 (Eco Forest) */
+        .theme-forest {
+            --kb-bg: #bbf7d0;
+            --key-bg: #f0fdf4;
+            --key-text: #15803d;
+            --key-shadow: #86efac;
+            --key-active-bg: #22c55e;
+            --key-active-text: #ffffff;
+            --body-bg: #f0fdf4;
+        }
+
+        /* 공통 키 개별 스타일 */
+        .key-btn {
+            background-color: var(--key-bg);
+            color: var(--key-text);
+            box-shadow: 0 4px 0 var(--key-shadow);
+            border-radius: 8px;
+            transition: all 0.08s ease;
+            user-select: none;
+        }
+        .key-btn:active, .key-btn.active {
+            transform: translateY(4px);
+            box-shadow: none;
+            background-color: var(--key-active-bg) !important;
+            color: var(--key-active-text) !important;
+        }
+    </style>
+</head>
+<body class="theme-classic bg-[var(--body-bg)] min-height-screen py-6 px-4 flex flex-col items-center">
+
+    <!-- 메인 컨테이너 -->
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl p-6 border-4 border-slate-200 relative overflow-hidden">
+        
+        <!-- 상단 헤더 영역 -->
+        <div class="flex justify-between items-center mb-6 pb-4 border-b-2 border-dashed border-slate-200">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">🎉</span>
+                <div>
+                    <h1 id="appTitle" class="text-2xl md:text-3xl font-extrabold text-slate-800 title-font tracking-wide">
+                        신나는 어린이 키보드 학교
+                    </h1>
+                    <p class="text-sm text-slate-500">차근차근 연습해서 나도 컴퓨터 박사가 되어볼까요?</p>
+                </div>
+            </div>
+            
+            <!-- 설정 및 도구 버튼 모음 -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleConfigModal()" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition duration-200 shadow-sm" title="설정 열기">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 설정 모달창 (숨겨짐 기본) -->
+        <div id="configModal" class="hidden absolute top-16 right-6 w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 z-50 animate-fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-slate-800 flex items-center gap-1.5"><i data-lucide="sliders" class="w-4 h-4 text-blue-500"></i> 앱 설정창</h3>
+                <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">앱 메인 타이틀 변경</label>
+                    <input type="text" id="titleInput" value="신나는 어린이 키보드 학교" class="w-full px-3 py-1.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">🎨 키보드 디자인 테마 선택</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setTheme('classic')" class="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-slate-50 text-slate-700">🥈 클래식 그레이</button>
+                        <button onclick="setTheme('pastel')" class="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-rose-50 text-rose-600">🌸 스윗 파스텔</button>
+                        <button onclick="setTheme('neon')" class="px-2 py-1 text-xs font-bold border bg-slate-900 text-cyan-400 rounded-lg hover:bg-slate-800">🌌 사이버 네온</button>
+                        <button onclick="setTheme('forest')" class="px-2 py-1 text-xs font-bold border rounded-lg hover:bg-emerald-50 text-emerald-700">🌲 에코 포레스트</button>
+                    </div>
+                </div>
+                <button onclick="applySettings()" class="w-full py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs rounded-lg transition">적용하기</button>
+            </div>
+        </div>
+
+        <!-- 2개의 주요 영역 분할 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 왼쪽: 타자 연습 & 입력 영역 (7/12) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <!-- 연습 패널 -->
+                <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-indigo-500 text-white text-xs font-bold rounded-full">연습 선택</span>
+                            <!-- 모드 전환 (단어 vs 문장) -->
+                            <select id="practiceType" onchange="switchPracticeType()" class="text-xs font-bold border-0 bg-transparent text-indigo-800 focus:outline-none cursor-pointer">
+                                <option value="word">📝 단어 연습하기</option>
+                                <option value="sentence">📖 문장 연습하기</option>
+                            </select>
+                        </div>
+
+                        <!-- 난이도 선택자 -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs text-slate-500 font-bold">난이도:</span>
+                            <select id="levelSelect" onchange="loadPracticeData()" class="px-2 py-1 border rounded-lg text-xs font-bold text-slate-700 bg-white">
+                                <option value="very_easy">🟢 매우 쉬움</option>
+                                <option value="easy">🟡 쉬움</option>
+                                <option value="normal" selected>🟠 보통</option>
+                                <option value="hard">🔴 어려움</option>
+                                <option value="very_hard">🔥 매우 어려움</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 단어 전용 제한 시간 제어 패널 -->
+                    <div id="wordTimerPanel" class="flex items-center justify-between gap-2 mb-3 bg-white/70 p-2 rounded-lg border border-dashed border-indigo-200">
+                        <div class="flex items-center gap-1 text-xs text-indigo-900 font-bold">
+                            <i data-lucide="hourglass" class="w-3.5 h-3.5 text-indigo-500"></i>
+                            <span>단어 당 제한 시간:</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="timeLimitSelect" onchange="updateTimeLimit()" class="px-2 py-0.5 border rounded text-xs font-bold text-slate-700 bg-white">
+                                <option value="5">5초</option>
+                                <option value="10" selected>10초</option>
+                                <option value="15">15초</option>
+                                <option value="20">20초</option>
+                                <option value="infinite">제한 없음</option>
+                            </select>
+                            <!-- 타이머 인디케이터 바 -->
+                            <div class="w-24 bg-slate-200 h-2.5 rounded-full overflow-hidden relative">
+                                <div id="timerProgress" class="bg-amber-400 h-full w-full transition-all duration-1000"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 제시어 출력창 -->
+                    <div class="relative bg-white rounded-xl border border-indigo-100 p-4 shadow-inner flex flex-col justify-center items-center min-height-[100px]">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">제시 단어 / 문장</div>
+                        <div id="targetText" class="text-2xl md:text-3xl font-extrabold text-slate-800 text-center tracking-wide break-words max-w-full">
+                            기다려주세요...
+                        </div>
+                        <!-- 단어 타이머 텍스트 숫자 표시 -->
+                        <div id="timerText" class="absolute top-2 right-3 font-mono text-sm font-bold text-amber-500"></div>
+                    </div>
+                </div>
+
+                <!-- 텍스트 실시간 메모장 및 입력칸 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                            <i data-lucide="edit-3" class="w-4 h-4 text-emerald-500"></i>
+                            <span>실시간 타이핑 입력창 (메모장으로 쓸 수 있어요)</span>
+                        </div>
+                        <!-- 리셋 버튼 -->
+                        <button onclick="clearText()" class="text-xs bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded font-bold text-slate-700 flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> 비우기
+                        </button>
+                    </div>
+                    
+                    <!-- 실시간으로 적는 내용을 볼 수 있는 큰 텍스트 영역 -->
+                    <textarea id="typingBox" 
+                              oninput="onTypingInput()" 
+                              class="w-full h-32 px-4 py-3 border-2 border-slate-300 rounded-xl focus:border-indigo-400 focus:outline-none text-lg text-slate-800 font-medium resize-none shadow-inner"
+                              placeholder="여기에 한글이나 영어를 마음껏 입력해보세요! 실제 친 내용이 여기에 나타나고, 위의 제시어와 똑같이 치면 다음 문제로 넘어가요."></textarea>
+                    
+                    <!-- 스코어 현황판 -->
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs font-bold">
+                        <div class="p-2 bg-emerald-100/50 border border-emerald-100 text-emerald-800 rounded-lg">
+                            성공 단어/문장수: <span id="scoreText">0</span>개
+                        </div>
+                        <div class="p-2 bg-blue-100/50 border border-blue-100 text-blue-800 rounded-lg">
+                            현재 자판 상태: <span id="langIndicator">한글 (KOR)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 오른쪽: 한/영 수동 전환 및 학습 정보 (5/12) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                
+                <!-- 가상 키보드 전용 조작 컨트롤 패널 -->
+                <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex flex-col justify-between h-full">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-1">
+                            <span class="text-base">💡</span> 키보드 마스터 가이드
+                        </h4>
+                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+                            <li>실제 키보드를 누르면 화면 자판에 불이 들어와요.</li>
+                            <li><span class="bg-amber-200 px-1 py-0.5 rounded font-bold">한/영 키</span> 또는 오른쪽 Alt를 누르면 한글과 영어 자판이 바뀝니다.</li>
+                            <li>실제 키보드가 한글 입력 모드인지 영어 모드인지 일치시켜 가며 연습해 보세요.</li>
+                            <li>위의 제시 문장이 초록색으로 완료되면 <kbd class="bg-slate-200 px-1 border rounded">Enter</kbd> 키를 치면 다음 문제로 바로 가요!</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-amber-200/60 flex items-center gap-3">
+                        <div class="flex-1">
+                            <span class="block text-xs font-bold text-amber-800 mb-1">키보드 언어 설정</span>
+                            <button id="langToggleBtn" onclick="toggleLanguage()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="languages" class="w-4 h-4"></i>
+                                한글 자판으로 보기 (한/영 전환)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 하단: 가상 키보드 영역 (전체 너비 사용) -->
+        <div class="mt-6 border-t-2 border-slate-100 pt-6">
+            <div class="keyboard-wrap max-w-4xl mx-auto bg-[var(--kb-bg)] p-4 rounded-2xl shadow-inner border-2 border-slate-300">
+                
+                <div class="flex flex-col gap-2 w-full text-center">
+                    <!-- row 1 -->
+                    <div class="flex justify-between gap-1 w-full">
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyQ">Q<span class="ko-char text-[10px] text-slate-500 font-bold">ㅂ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyW">W<span class="ko-char text-[10px] text-slate-500 font-bold">ㅈ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyE">E<span class="ko-char text-[10px] text-slate-500 font-bold">ㄷ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyR">R<span class="ko-char text-[10px] text-slate-500 font-bold">ㄱ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyT">T<span class="ko-char text-[10px] text-slate-500 font-bold">ㅅ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyY">Y<span class="ko-char text-[10px] text-slate-500 font-bold">ㅛ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyU">U<span class="ko-char text-[10px] text-slate-500 font-bold">ㅕ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyI">I<span class="ko-char text-[10px] text-slate-500 font-bold">ㅑ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyO">O<span class="ko-char text-[10px] text-slate-500 font-bold">ㅐ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyP">P<span class="ko-char text-[10px] text-slate-500 font-bold">ㅔ</span></div>
+                        <div class="key-btn h-12 w-14 md:w-20 flex items-center justify-center font-bold text-[10px] md:text-xs" id="Backspace">⌫ Back</div>
+                    </div>
+                    <!-- row 2 -->
+                    <div class="flex justify-between gap-1 w-full">
+                        <div class="key-btn h-12 w-12 md:w-16 flex items-center justify-center font-bold text-[10px] md:text-xs" id="CapsLock">Caps</div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyA">A<span class="ko-char text-[10px] text-slate-500 font-bold">ㅁ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyS">S<span class="ko-char text-[10px] text-slate-500 font-bold">ㄴ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyD">D<span class="ko-char text-[10px] text-slate-500 font-bold">ㅇ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyF">F<span class="ko-char text-[10px] text-slate-500 font-bold">ㄹ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyG">G<span class="ko-char text-[10px] text-slate-500 font-bold">ㅎ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyH">H<span class="ko-char text-[10px] text-slate-500 font-bold">ㅗ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyJ">J<span class="ko-char text-[10px] text-slate-500 font-bold">ㅓ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyK">K<span class="ko-char text-[10px] text-slate-500 font-bold">ㅏ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyL">L<span class="ko-char text-[10px] text-slate-500 font-bold">ㅣ</span></div>
+                        <div class="key-btn h-12 w-16 md:w-24 flex items-center justify-center font-bold text-xs" id="Enter">⏎ Enter</div>
+                    </div>
+                    <!-- row 3 -->
+                    <div class="flex justify-between gap-1 w-full">
+                        <div class="key-btn h-12 w-14 md:w-20 flex items-center justify-center font-bold text-[10px] md:text-xs" id="ShiftLeft">Shift</div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyZ">Z<span class="ko-char text-[10px] text-slate-500 font-bold">ㅋ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyX">X<span class="ko-char text-[10px] text-slate-500 font-bold">ㅌ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyC">C<span class="ko-char text-[10px] text-slate-500 font-bold">ㅊ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyV">V<span class="ko-char text-[10px] text-slate-500 font-bold">ㅍ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyB">B<span class="ko-char text-[10px] text-slate-500 font-bold">ㅠ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyN">N<span class="ko-char text-[10px] text-slate-500 font-bold">ㅜ</span></div>
+                        <div class="key-btn h-12 flex-1 flex flex-col items-center justify-center font-bold text-xs md:text-sm" id="KeyM">M<span class="ko-char text-[10px] text-slate-500 font-bold">ㅡ</span></div>
+                        <div class="key-btn h-12 w-14 md:w-20 flex items-center justify-center font-bold text-[10px] md:text-xs" id="ShiftRight">Shift</div>
+                    </div>
+                    <!-- row 4 -->
+                    <div class="flex justify-center gap-1 w-full">
+                        <div class="key-btn h-12 w-20 flex items-center justify-center font-bold text-xs" id="ControlLeft">Ctrl</div>
+                        <div class="key-btn h-12 w-20 flex items-center justify-center font-bold text-xs" id="AltLeft">Alt</div>
+                        <div class="key-btn h-12 flex-[4] flex items-center justify-center font-bold text-xs" id="Space">Spacebar</div>
+                        <div class="key-btn h-12 w-20 flex items-center justify-center font-bold text-xs" id="Hangul">한/영</div>
+                        <div class="key-btn h-12 w-20 flex items-center justify-center font-bold text-xs" id="ControlRight">Ctrl</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 푸터 -->
+    <div class="mt-6 text-center text-xs text-slate-500">
+        <p>© 2026 타자 마스터 키보드 학교. 가상 키보드와 웹 오디오 기반 최적의 환경을 보장합니다.</p>
+    </div>
+
+    <script>
+        // 타자 데이터셋 정의 (단어 모드 & 문장 모드)
+        const wordData = {
+            very_easy: ["ㅁㄴㅇㄹ", "ㅓㅏㅣ;", "ㅂㅈㄷㄱ", "ㅛㅕㅑㅐ", "ㅁㄴㅇㄹㅓ", "ㅂㅈㄷㄱㅛ", "ㅁㅇㄹ", "ㅓㅣ;"],
+            easy: ["우유", "나비", "기차", "사과", "하늘", "바다", "아기", "모자", "호수", "나무", "사자", "토끼", "오리", "가지"],
+            normal: ["바나나", "호랑이", "코끼리", "토마토", "독수리", "컴퓨터", "키보드", "마우스", "스마트폰", "텔레비전", "책장"],
+            hard: ["대통령", "우리나라", "아름다운", "태극기", "애국가", "대한민국", "지구촌", "자연환경", "우주정거장", "무궁화꽃"],
+            very_hard: ["일석이조", "동고동락", "금상첨화", "구사일생", "설상가상", "살신성인", "우이독경", "새옹지마", "유비무환"]
+        };
+
+        const sentenceData = {
+            very_easy: ["우리는 오늘 공부합니다.", "봄바람이 불어옵니다.", "나비가 훨훨 날아갑니다.", "아름다운 꿈을 꿔요."],
+            easy: ["사과가 나무에 가득 열렸어요.", "토끼가 깡충깡충 뛰어갑니다.", "우리 동네는 공기가 맑아요.", "귀여운 강아지가 짖어요."],
+            normal: ["매일매일 조금씩 타자를 연습합니다.", "컴퓨터는 참 재미있고 멋진 도구입니다.", "푸른 하늘을 바라보면 기분이 좋아집니다.", "오늘은 맛있는 피자를 먹는 날입니다."],
+            hard: ["독도는 우리 땅이며 지켜내야 할 소중한 영토입니다.", "어린 시절부터 좋은 습관을 가지는 것은 평생의 자산입니다.", "포기하지 않고 한 걸음씩 나가면 누구나 타자왕이 될 수 있어요."],
+            very_hard: ["가는 말이 고와야 오는 말이 곱다는 말처럼 이웃을 사랑해야 합니다.", "천 리 길도 한 걸음부터라는 진리를 명심하며 매순간 꾸준해야 합니다.", "세 살 버릇 여든까지 간다는 속담처럼 항상 좋은 말과 생각을 가까이하세요."]
+        };
+
+        // 기본 상태 변수
+        let isKorean = true; // 현재 한글 자판 활성화 여부
+        let currentTargetText = "";
+        let currentLevel = "normal";
+        let score = 0;
+        
+        // 타이머 관련 변수
+        let timerInterval = null;
+        let timeRemaining = 10;
+        let selectedTimeLimit = 10; // 기본 10초
+
+        // 웹 오디오 콘텍스트 생성 함수 (무료 신디사이저 효과음)
+        function playBeep(type) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    // 키 입력 시 톡톡 튀는 조용하고 짧은 사운드
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(350, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.04);
+                } else if (type === 'success') {
+                    // 미-솔-도 경쾌하고 밝은 성공 효과음
+                    const t = audioCtx.currentTime;
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(523.25, t); // 도
+                    oscillator.frequency.setValueAtTime(659.25, t + 0.08); // 미
+                    oscillator.frequency.setValueAtTime(783.99, t + 0.16); // 솔
+                    oscillator.frequency.setValueAtTime(1046.50, t + 0.24); // 높은 도
+                    gainNode.gain.setValueAtTime(0.12, t);
+                    oscillator.start();
+                    oscillator.stop(t + 0.4);
+                } else if (type === 'fail') {
+                    // 삐빅 하는 낮은 실패음
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.2);
+                }
+            } catch (e) {
+                console.log("오디오 재생 불가 상태");
+            }
+        }
+
+        // 초기화 함수
+        window.onload = function() {
+            lucide.createIcons(); // 아이콘 그리기
+            updateKeyboardLabels(); // 자판 가독성 맞춤화
+            loadPracticeData(); // 타자 미션 로드
+        };
+
+        // 한글/영어 자판 텍스트 토글 및 변환
+        function toggleLanguage() {
+            isKorean = !isKorean;
+            updateKeyboardLabels();
+            playBeep('click');
+        }
+
+        function updateKeyboardLabels() {
+            const langIndicator = document.getElementById("langIndicator");
+            const toggleBtn = document.getElementById("langToggleBtn");
+            const koChars = document.querySelectorAll(".ko-char");
+            
+            if (isKorean) {
+                langIndicator.innerText = "한글 (KOR)";
+                langIndicator.className = "text-emerald-700 font-bold";
+                toggleBtn.innerHTML = `<i data-lucide="languages" class="w-4 h-4"></i> 영어 자판으로 변경`;
+                koChars.forEach(el => el.style.opacity = "1");
+            } else {
+                langIndicator.innerText = "영어 (ENG)";
+                langIndicator.className = "text-indigo-700 font-bold";
+                toggleBtn.innerHTML = `<i data-lucide="languages" class="w-4 h-4"></i> 한글 자판으로 변경`;
+                koChars.forEach(el => el.style.opacity = "0.25");
+            }
+            lucide.createIcons();
+        }
+
+        // 설정창 모달 토글
+        function toggleConfigModal() {
+            const modal = document.getElementById("configModal");
+            modal.classList.toggle("hidden");
+        }
+
+        // 테마 및 디자인 모드 변경 기능
+        function setTheme(themeName) {
+            document.body.className = `bg-[var(--body-bg)] min-height-screen py-6 px-4 flex flex-col items-center theme-${themeName}`;
+        }
+
+        // 앱 제목 변경 및 세팅값 적용
+        function applySettings() {
+            const newTitle = document.getElementById("titleInput").value.trim();
+            if (newTitle) {
+                document.getElementById("appTitle").innerText = newTitle;
+            }
+            toggleConfigModal();
+            playBeep('success');
+        }
+
+        // 타자 연습 데이터 로드
+        function loadPracticeData() {
+            const practiceType = document.getElementById("practiceType").value;
+            const level = document.getElementById("levelSelect").value;
+            currentLevel = level;
+
+            let sourceList = [];
+            if (practiceType === "word") {
+                sourceList = wordData[level];
+                document.getElementById("wordTimerPanel").style.display = "flex";
+            } else {
+                sourceList = sentenceData[level];
+                document.getElementById("wordTimerPanel").style.display = "none";
+            }
+
+            // 랜덤하게 하나 선정
+            const randomIndex = Math.floor(Math.random() * sourceList.length);
+            currentTargetText = sourceList[randomIndex];
+            
+            // UI 반영
+            const targetDisplay = document.getElementById("targetText");
+            targetDisplay.innerText = currentTargetText;
+            targetDisplay.className = "text-2xl md:text-3xl font-extrabold text-slate-800 text-center tracking-wide break-words max-w-full";
+
+            // 타이머 재세팅 (단어 모드인 경우)
+            resetTimer();
+        }
+
+        // 단어/문장 타자 모드 자체를 아예 바꾸었을 때
+        function switchPracticeType() {
+            loadPracticeData();
+        }
+
+        // 실시간 텍스트 비우기
+        function clearText() {
+            document.getElementById("typingBox").value = "";
+            document.getElementById("typingBox").focus();
+            onTypingInput();
+        }
+
+        // 키를 입력하는 동작 감지 및 실시간 확인
+        function onTypingInput() {
+            const inputVal = document.getElementById("typingBox").value;
+            const targetDisplay = document.getElementById("targetText");
+            
+            playBeep('click');
+
+            // 텍스트 매칭 검사
+            // 만약 현재까지 친 부분이 제시어와 부분적으로 일치하는지 비교
+            if (inputVal === currentTargetText) {
+                targetDisplay.className = "text-2xl md:text-3xl font-extrabold text-emerald-500 text-center tracking-wide scale-105 transition duration-150 break-words max-w-full";
+            } else if (currentTargetText.startsWith(inputVal)) {
+                targetDisplay.className = "text-2xl md:text-3xl font-extrabold text-blue-500 text-center tracking-wide break-words max-w-full";
+            } else {
+                targetDisplay.className = "text-2xl md:text-3xl font-extrabold text-rose-500 text-center tracking-wide break-words max-w-full";
+            }
+        }
+
+        // 타이머 제어 함수
+        function updateTimeLimit() {
+            const limit = document.getElementById("timeLimitSelect").value;
+            if (limit === "infinite") {
+                selectedTimeLimit = -1;
+            } else {
+                selectedTimeLimit = parseInt(limit);
+            }
+            resetTimer();
+        }
+
+        function resetTimer() {
+            // 기존 타이머 정지
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            const pBar = document.getElementById("timerProgress");
+            const tText = document.getElementById("timerText");
+
+            // 무제한 모드일 때 처리
+            if (selectedTimeLimit === -1) {
+                pBar.style.width = "100%";
+                tText.innerText = "∞";
+                return;
+            }
+
+            timeRemaining = selectedTimeLimit;
+            pBar.style.width = "100%";
+            tText.innerText = `${timeRemaining}초`;
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                tText.innerText = `${timeRemaining}초`;
+                
+                // 가로 막대 인디케이터 백분율 감소
+                const percentage = (timeRemaining / selectedTimeLimit) * 100;
+                pBar.style.width = `${percentage}%`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    playBeep('fail');
+                    
+                    // 제한 시간 종료 - 다음 문제로 강제 패스
+                    loadPracticeData();
+                }
+            }, 1000);
+        }
+
+        // 실제 물리 키보드 누름 이벤트 연동 감지
+        window.addEventListener('keydown', (e) => {
+            let keyId = e.code;
+
+            // Shift 키 분기
+            if (e.key === "Shift") {
+                keyId = e.code; // "ShiftLeft" or "ShiftRight"
+            }
+
+            // 오른쪽 Alt 키는 흔히 한/영 전환을 함
+            if (e.key === "HangulMode" || e.code === "AltRight") {
+                toggleLanguage();
+                e.preventDefault();
+            }
+
+            // 특정 가상 자판 엘리먼트 가시적 활성화 효과 주기
+            const keyElement = document.getElementById(keyId);
+            if (keyElement) {
+                keyElement.classList.add('active');
+            }
+
+            // 엔터키를 쳤는데 제시어와 메모장의 글자가 100% 똑같이 일치하면 미션 성공 처리 후 다음 스테이지행
+            if (e.key === "Enter") {
+                const currentInput = document.getElementById("typingBox").value;
+                if (currentInput === currentTargetText) {
+                    e.preventDefault(); // 기본 개행 동작 씹기
+                    playBeep('success');
+                    score++;
+                    document.getElementById("scoreText").innerText = score;
+                    
+                    // 성공 피드백 후 0.2초 딜레이 주어 새 문자 발급
+                    setTimeout(() => {
+                        document.getElementById("typingBox").value = "";
+                        loadPracticeData();
+                    }, 200);
+                }
+            }
+        });
+
+        // 실제 물리 키보드 키업 시 불 끄기
+        window.addEventListener('keyup', (e) => {
+            let keyId = e.code;
+            if (e.key === "Shift") {
+                keyId = e.code;
+            }
+            const keyElement = document.getElementById(keyId);
+            if (keyElement) {
+                keyElement.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
